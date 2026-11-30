@@ -1,11 +1,20 @@
 # 经纬 · Meridian
 
-> **以经纬之道，织就全栈中文的多模态 AI 统一控制台与编排网关。**  
-> *A Chinese-first, full-modality AI orchestration gateway and operations console, built upon [llama-swap](https://github.com/mostlygeek/llama-swap).*
+**在一个中文控制台里管理多台推理节点，让应用通过统一接口调用模型。**
 
-**经纬（Meridian）** 是一款面向私有算力与多节点推理环境的**多模态 AI 统一网关与可视化运维平台**。它在开源 [llama-swap](https://github.com/mostlygeek/llama-swap) 基础上完成了**全站深度中文化、10 项全模态演练场分类重构、原生桌面级网页终端、就绪态对话网关（`/v1-ready`）、多节点遥测监控、Open WebUI 全功能联动与多用户受控 MCP 治理**，让异构节点上的各类开源模型以统一 OpenAI 兼容接口对外提供开箱即用的体验。
+经纬基于 [llama-swap](https://github.com/mostlygeek/llama-swap) 构建。运维人员可以查看 GPU 占用、切换模型、打开节点终端。应用可以通过 OpenAI 兼容接口发起请求，也可以通过 `/v1-ready` 只选择已就绪的对话模型，避免一次聊天触发模型切换。
 
-> **隐私声明**：本仓库所有示例节点名（`node-alpha`、`node-beta`、`gpu-worker`）、地址（RFC 5737 `198.51.100.x` / RFC 6598 `100.64.0.x`）、域名（`gateway.example-tailnet.ts.net`）、路径与密钥（`sk-meridian-demo`）均为**虚拟演示数据**。
+[查看演练场](#核心优势) · [了解系统架构](#系统架构) · [查看部署示例](deploy/)
+
+## 数据与隐私
+
+| 使用场景 | 数据去向 |
+| --- | --- |
+| 对话演练场 | 已保存的会话写入当前浏览器的 IndexedDB，可包含对话和图片。共用浏览器时，请在离开前清理会话。 |
+| 模型调用 | 网关将请求转发给配置的推理后端。接入远程节点时，输入内容会发往该节点。 |
+| Open WebUI | 部署示例将应用数据保存在 Compose 文件旁的 `data/` 目录。备份和共享部署文件时请单独处理该目录。 |
+
+使用 [Open WebUI 模板](deploy/open-webui/docker-compose.example.yml) 前，在模板同目录的 `.env` 中设置 `WEBUI_SECRET_KEY`。可用 `openssl rand -hex 32` 生成，后续重启沿用同一值。示例中的 `sk-meridian-demo` 是客户端占位值。仅当后端只能由可信代理访问，且代理会清除并重新设置身份请求头时，才启用模板中的 Tailscale 单点登录选项。
 
 ---
 

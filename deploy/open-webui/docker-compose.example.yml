@@ -10,17 +10,17 @@ services:
       - PORT=18088
       - WEBUI_NAME=Meridian Chat
       - WEBUI_URL=https://gateway.example-tailnet.ts.net:8443
-      - WEBUI_SECRET_KEY=replace-with-random-64-hex-secret
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY in .env}
       # Tailscale Serve SSO headers (optional)
-      - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Tailscale-User-Login
-      - WEBUI_AUTH_TRUSTED_NAME_HEADER=Tailscale-User-Name
+      # - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Tailscale-User-Login
+      # - WEBUI_AUTH_TRUSTED_NAME_HEADER=Tailscale-User-Name
       - WEBUI_SESSION_COOKIE_SECURE=true
       - WEBUI_SESSION_COOKIE_SAME_SITE=lax
       # Ready-only chat gateway (never shows unloaded or audio/image/rerank models)
       - ENABLE_OPENAI_API=true
       - OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1-ready
       - OPENAI_API_KEY=sk-meridian-demo
-      - BYPASS_MODEL_ACCESS_CONTROL=true
+      - BYPASS_MODEL_ACCESS_CONTROL=false
       # Multimodal bindings routed through Meridian gateway
       - IMAGE_GENERATION_ENGINE=openai
       - IMAGES_OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1
