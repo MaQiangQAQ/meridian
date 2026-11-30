@@ -126,7 +126,7 @@ var defaultClusterNodes = []clusterNodeSpec{
 		PoolLabel: "资源池 A · 主控集群",
 		PoolLink:  "内网高速互联",
 		Role:      "工作节点 / Worker",
-		SSHTarget: "ops@10.200.0.2",
+		SSHTarget: "node-beta",
 	},
 	{
 		ID:        "node-gamma",
