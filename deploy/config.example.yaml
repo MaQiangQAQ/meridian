@@ -1,0 +1,166 @@
+# Meridian（经纬）— 多模态 AI 编排参考配置（虚拟示例）
+# 所有节点名、地址、端口、模型 ID 与路径均为模拟占位，部署时请替换为实际环境。
+
+healthCheckTimeout: 300
+logLevel: info
+startPort: 19200
+includeAliasesInList: false
+
+models:
+  # ── 对话与视觉理解模型 ──────────────────────────────────────────────
+  demo-chat-large:
+    name: Flagship Chat LLM · [alpha+beta]
+    proxy: http://127.0.0.1:19091
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/model-service start chat-large
+    cmdStop: /opt/meridian/scripts/model-service stop chat-large ${PID}
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      disableAuto: true
+
+  demo-chat-fast:
+    name: Fast Chat LLM · [alpha]
+    proxy: http://127.0.0.1:18888
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/model-service start chat-fast
+    cmdStop: /opt/meridian/scripts/model-service stop chat-fast ${PID}
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      disableAuto: true
+
+  demo-vlm-vision:
+    name: Multimodal Vision LLM · [gpu-worker]
+    proxy: http://127.0.0.1:19181
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh vlm-vision start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh vlm-vision stop ${PID}
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      disableAuto: true
+
+  # ── 图像、视频与文档解析模型 ────────────────────────────────────────
+  demo-image-turbo:
+    name: Image Generation Turbo · [gpu-worker]
+    proxy: http://127.0.0.1:19182
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh image-gen start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh image-gen stop ${PID}
+    capabilities:
+      in: [text, image]
+      out: [image]
+      disableAuto: true
+
+  demo-video-gen:
+    name: Video Generation · [alpha+beta]
+    proxy: http://127.0.0.1:18890
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/model-service start video-gen
+    cmdStop: /opt/meridian/scripts/model-service stop video-gen ${PID}
+    capabilities:
+      in: [text, image]
+      out: [video]
+      disableAuto: true
+
+  demo-doc-ocr:
+    name: Document OCR Parser · [gamma]
+    proxy: http://198.51.100.21:18892
+    checkEndpoint: /v1/health
+    cmd: /opt/meridian/scripts/run-remote.sh node-gamma doc-ocr start
+    cmdStop: /opt/meridian/scripts/run-remote.sh node-gamma doc-ocr stop ${PID}
+    capabilities:
+      in: [document, image]
+      out: [document]
+      disableAuto: true
+
+  # ── 语义重排与语音全模态模型 ────────────────────────────────────────
+  demo-reranker:
+    name: Semantic Reranker · [gpu-worker]
+    proxy: http://127.0.0.1:19185
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh reranker start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh reranker stop ${PID}
+    capabilities:
+      reranker: true
+      disableAuto: true
+
+  demo-asr:
+    name: Speech Recognition (ASR) · [gpu-worker]
+    proxy: http://127.0.0.1:19186
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh asr start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh asr stop ${PID}
+    capabilities:
+      in: [audio]
+      out: [text]
+      disableAuto: true
+
+  demo-tts:
+    name: Speech Synthesis (TTS) · [gpu-worker]
+    proxy: http://127.0.0.1:19187
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh tts start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh tts stop ${PID}
+    capabilities:
+      in: [text]
+      out: [audio]
+      disableAuto: true
+
+  demo-realtime:
+    name: Realtime Speech-to-Speech · [gpu-worker]
+    proxy: http://127.0.0.1:19188
+    checkEndpoint: /health
+    cmd: /opt/meridian/scripts/run-gpu-remote.sh realtime start
+    cmdStop: /opt/meridian/scripts/run-gpu-remote.sh realtime stop ${PID}
+    capabilities:
+      in: [text, audio]
+      out: [text, audio]
+      disableAuto: true
+
+selectors:
+  auto:
+    strategy: warm
+    name: "自动跟随已加载模型"
+    description: "自动路由到当前已就绪的对话模型"
+    targets:
+      - demo-chat-large
+      - demo-chat-fast
+      - demo-vlm-vision
+
+profiles:
+  auto:
+    description: "default 自动跟随当前已加载对话模型"
+    pins:
+      default: auto
+      image: demo-image-turbo
+      video: demo-video-gen
+
+hooks:
+  on_startup:
+    profile: auto
+
+routing:
+  router:
+    use: matrix
+    settings:
+      matrix:
+        vars:
+          chatl: demo-chat-large
+          chatf: demo-chat-fast
+          vlm: demo-vlm-vision
+          img: demo-image-turbo
+          vid: demo-video-gen
+          ocr: demo-doc-ocr
+          rr: demo-reranker
+          asr: demo-asr
+          tts: demo-tts
+          rt: demo-realtime
+        sets:
+          standard: "chatf & vlm & img & ocr & rr & asr & tts & rt"
+          flagship_chat: "chatl & vlm & img & ocr & rr & asr & tts & rt"
+          video_mode: "vid & vlm & img & ocr & rr & asr & tts & rt"

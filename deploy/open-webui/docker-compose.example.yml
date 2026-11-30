@@ -1,0 +1,41 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: meridian-open-webui
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/backend/data
+    environment:
+      - PORT=18088
+      - WEBUI_NAME=Meridian Chat
+      - WEBUI_URL=https://gateway.example-tailnet.ts.net:8443
+      - WEBUI_SECRET_KEY=replace-with-random-64-hex-secret
+      # Tailscale Serve SSO headers (optional)
+      - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Tailscale-User-Login
+      - WEBUI_AUTH_TRUSTED_NAME_HEADER=Tailscale-User-Name
+      - WEBUI_SESSION_COOKIE_SECURE=true
+      - WEBUI_SESSION_COOKIE_SAME_SITE=lax
+      # Ready-only chat gateway (never shows unloaded or audio/image/rerank models)
+      - ENABLE_OPENAI_API=true
+      - OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1-ready
+      - OPENAI_API_KEY=sk-meridian-demo
+      - BYPASS_MODEL_ACCESS_CONTROL=true
+      # Multimodal bindings routed through Meridian gateway
+      - IMAGE_GENERATION_ENGINE=openai
+      - IMAGES_OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1
+      - IMAGES_OPENAI_API_KEY=sk-meridian-demo
+      - AUDIO_STT_ENGINE=openai
+      - AUDIO_STT_OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1
+      - AUDIO_STT_OPENAI_API_KEY=sk-meridian-demo
+      - AUDIO_STT_MODEL=demo-asr
+      - AUDIO_TTS_ENGINE=openai
+      - AUDIO_TTS_OPENAI_API_BASE_URL=http://127.0.0.1:19090/v1
+      - AUDIO_TTS_OPENAI_API_KEY=sk-meridian-demo
+      - AUDIO_TTS_MODEL=demo-tts
+      - AUDIO_TTS_VOICE=Vivian
+      - ENABLE_RAG_HYBRID_SEARCH=true
+      - RAG_RERANKING_ENGINE=external
+      - RAG_EXTERNAL_RERANKER_URL=http://127.0.0.1:19090/v1/rerank
+      - RAG_EXTERNAL_RERANKER_API_KEY=sk-meridian-demo
+      - RAG_RERANKING_MODEL=demo-reranker

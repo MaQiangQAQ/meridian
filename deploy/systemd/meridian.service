@@ -1,0 +1,21 @@
+[Unit]
+Description=Meridian Multi-Modal AI Gateway & Orchestrator
+After=network-online.target
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/meridian
+ExecStart=/opt/meridian/bin/meridian \
+  -config /opt/meridian/config.yaml \
+  -listen 127.0.0.1:19090 \
+  -ui-dir /opt/meridian/ui \
+  -nas-url http://198.51.100.50:9999 \
+  -terminal-auth-file /opt/meridian/data/terminal.auth.json \
+  -watch-config \
+  -detach-on-shutdown \
+  -adopt-running
+TimeoutStopSec=300s
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
